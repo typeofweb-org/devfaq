@@ -1,6 +1,6 @@
 FROM node:18-bullseye-slim AS builder
 RUN apt-get update; apt install -y openssl
-RUN npm install -g pnpm@7.17.0
+RUN npm install -g pnpm@9.3.0
 
 RUN mkdir /app
 WORKDIR /app
