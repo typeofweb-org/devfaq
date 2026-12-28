@@ -27,7 +27,10 @@ module.exports = {
 	ignorePatterns: ["build/", ".turbo/", "dist/", "node_modules/", "*.js", "*.jsx"],
 	rules: {
 		"@typescript-eslint/require-await": "off",
-		"@typescript-eslint/no-empty-interface": "off",
+		"@typescript-eslint/no-empty-object-type": "off",
+		"@typescript-eslint/no-base-to-string": "off",
+		"@typescript-eslint/no-unsafe-enum-comparison": "off",
+		"@typescript-eslint/no-unused-expressions": ["error", { allowTernary: true }],
 		"@typescript-eslint/no-unused-vars": "off",
 		"@next/next/no-html-link-for-pages": "off",
 		"import/order": "error",

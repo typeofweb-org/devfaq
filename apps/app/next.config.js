@@ -1,16 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
-	swcMinify: true,
-	transpilePackages: [],
-	experimental: {
-		appDir: true,
-		esmExternals: true,
-		fontLoaders: [{ loader: "@next/font/google", options: { subsets: ["latin", "latin-ext"] } }],
-		serverComponentsExternalPackages: ["remark-gfm", "remark-prism"],
-		legacyBrowsers: false,
-	},
+	// Without it, next-mdx-remote is loaded with a separate copy of React and hooks fail
+	transpilePackages: ["next-mdx-remote"],
 	images: {
+		// Every regenerated avatar is a billed transformation on Vercel
+		minimumCacheTTL: 60 * 60 * 24 * 31,
 		remotePatterns: [
 			...["", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => ({
 				protocol: "https",
@@ -18,13 +13,13 @@ const nextConfig = {
 			})),
 		],
 	},
-	webpack(config) {
-		config.module.rules.push({
-			test: /\.svg$/,
-			use: ["@svgr/webpack"],
-		});
-
-		return config;
+	turbopack: {
+		rules: {
+			"*.svg": {
+				loaders: ["@svgr/webpack"],
+				as: "*.js",
+			},
+		},
 	},
 	async rewrites() {
 		return [

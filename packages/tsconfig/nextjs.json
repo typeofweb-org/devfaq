@@ -6,8 +6,11 @@
 		"target": "ES2021",
 		"lib": ["DOM", "DOM.Iterable", "ESNext"],
 		"module": "esnext",
+		"moduleResolution": "bundler",
 		"allowJs": true,
 		"noEmit": true,
+		"declaration": false,
+		"declarationMap": false,
 		"jsx": "preserve"
 	},
 	"include": ["src", "next-env.d.ts"],

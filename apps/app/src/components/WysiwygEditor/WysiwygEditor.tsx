@@ -24,7 +24,7 @@ const ContentPreview = dynamic(
 	},
 );
 
-const actionIcons: Record<Action, JSX.Element> = {
+const actionIcons: Record<Action, React.JSX.Element> = {
 	BOLD: <BoldIcon viewBox="0 0 32 32" />,
 	ITALIC: <ItalicIcon viewBox="0 0 32 32" />,
 	HEADING: <HeadingIcon viewBox="0 0 24 24" />,

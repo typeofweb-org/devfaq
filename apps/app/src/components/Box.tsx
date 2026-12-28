@@ -1,6 +1,6 @@
 import { twMerge } from "tailwind-merge";
 
-type BoxProps = JSX.IntrinsicElements["div"] & {
+type BoxProps = React.JSX.IntrinsicElements["div"] & {
 	as?: "div" | "article";
 };
 export const Box = ({ as: El = "div", className, ...props }: BoxProps) => {

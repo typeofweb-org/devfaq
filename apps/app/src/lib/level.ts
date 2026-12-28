@@ -15,7 +15,7 @@ export const parseQueryLevels = (query?: QueryParam | null) => {
 		return null;
 	}
 
-	return splittedQuery as Level[];
+	return splittedQuery;
 };
 
 export const validateLevel = (level: string): level is Level => {
