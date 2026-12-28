@@ -228,6 +228,6 @@ export const downvoteQuestionSchema = {
 		id: Type.Integer(),
 	}),
 	response: {
-		204: Type.Never(),
+		204: Type.Null(),
 	},
 };

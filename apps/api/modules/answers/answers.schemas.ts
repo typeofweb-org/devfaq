@@ -63,7 +63,7 @@ export const deleteAnswerSchema = {
 		id: Type.Integer(),
 	}),
 	response: {
-		204: Type.Never(),
+		204: Type.Null(),
 	},
 };
 
@@ -86,6 +86,6 @@ export const downvoteAnswerSchema = {
 		id: Type.Integer(),
 	}),
 	response: {
-		204: Type.Never(),
+		204: Type.Null(),
 	},
 };
