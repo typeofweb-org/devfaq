@@ -1,4 +1,7 @@
 import { StaticPageContainer } from "../../../../components/StaticPageContainer";
+import { createMetadata } from "../../../../lib/metadata";
+
+export const metadata = createMetadata({ title: "Jak korzystać? FAQ" });
 
 export default function AboutPage() {
 	return (
