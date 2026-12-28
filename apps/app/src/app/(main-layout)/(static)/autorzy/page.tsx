@@ -1,6 +1,9 @@
 import { Author } from "../../../../components/Author/Author";
 import { StaticPageContainer } from "../../../../components/StaticPageContainer";
 import { getAllContributors } from "../../../../lib/contributors";
+import { createMetadata } from "../../../../lib/metadata";
+
+export const metadata = createMetadata({ title: "Autorzy" });
 
 export default function AuthorsPage() {
 	return (

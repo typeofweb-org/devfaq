@@ -1,4 +1,11 @@
 import { StaticPageContainer } from "../../../../components/StaticPageContainer";
+import { createMetadata } from "../../../../lib/metadata";
+
+export const metadata = createMetadata({
+	title: "Regulamin",
+	description:
+		"Niniejszy Regulamin określa zasady korzystania z serwisu DevFAQ.pl dla użytkowników indywidualnych",
+});
 
 export default function RegulaminPage() {
 	return (
