@@ -38,6 +38,7 @@ export const BaseModal = ({ isOpen, onClose, children, modalId }: BaseModalProps
 
 	return (
 		<Transition
+			as="div"
 			className="fixed left-0 top-0 z-50 h-full w-full overflow-y-auto bg-black/50 sm:p-2"
 			onClick={onClose}
 			show={isOpen}

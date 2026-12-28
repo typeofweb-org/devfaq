@@ -1,5 +1,5 @@
 type ActionProps = Readonly<{
-	icon: JSX.Element;
+	icon: React.JSX.Element;
 	label: string;
 	disabled?: boolean;
 	onClick: () => void;

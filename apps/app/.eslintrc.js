@@ -4,5 +4,6 @@ module.exports = {
 	parserOptions: {
 		tsconfigRootDir: __dirname,
 	},
+	ignorePatterns: [".next/", "storybook-static/", "next-env.d.ts"],
 	rules: {},
 };

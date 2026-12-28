@@ -43,6 +43,7 @@ export const UserMenu = ({ userData }: UserMenuProps) => {
 				konto
 			</button>
 			<Transition
+				as="div"
 				show={isDropdownVisible}
 				enter="transform transition duration-200"
 				enterFrom="opacity-0 scale-50 "

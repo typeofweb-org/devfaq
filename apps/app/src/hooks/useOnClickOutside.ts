@@ -1,7 +1,7 @@
 import { RefObject, useEffect } from "react";
 
 export const useOnClickOutside = (
-	ref: RefObject<Node>,
+	ref: RefObject<Node | null>,
 	action: (event: MouseEvent) => void,
 ): void => {
 	useEffect(() => {

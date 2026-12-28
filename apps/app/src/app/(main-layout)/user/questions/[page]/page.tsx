@@ -5,16 +5,18 @@ import { parseQueryLevels } from "../../../../../lib/level";
 import { parseTechnologyQuery } from "../../../../../lib/technologies";
 import { Params, SearchParams } from "../../../../../types";
 
-export default function UserQuestionsPage({
+export default async function UserQuestionsPage({
 	params,
 	searchParams,
 }: {
 	params: Params<"page">;
-	searchParams?: SearchParams<"technology" | "level">;
+	searchParams: SearchParams<"technology" | "level">;
 }) {
-	const page = Number.parseInt(params.page);
-	const technology = parseTechnologyQuery(searchParams?.technology);
-	const levels = parseQueryLevels(searchParams?.level);
+	const { page: pageParam } = await params;
+	const query = await searchParams;
+	const page = Number.parseInt(pageParam);
+	const technology = parseTechnologyQuery(query.technology);
+	const levels = parseQueryLevels(query.level);
 
 	if (Number.isNaN(page)) {
 		return redirect("/user/questions");
