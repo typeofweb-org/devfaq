@@ -18,6 +18,7 @@ kill_timeout = "5s"
   release_command = "pnpm --filter=api exec prisma migrate deploy"
 
 [env]
+  APP_URL = "https://app.devfaq.pl"
   GIT_BRANCH = "main"
   GIT_COMMIT_HASH = "7d42de248dcd4fcaec1c321fcf9f0b497691aa3f"
   PORT = "8080"

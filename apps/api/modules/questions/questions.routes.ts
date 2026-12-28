@@ -238,6 +238,8 @@ const questionsPlugin: FastifyPluginAsync = async (fastify) => {
 				},
 			});
 
+			await fastify.revalidateApp({ type: "question", questionId: id });
+
 			const data = {
 				id: q.id,
 				question: q.question,
@@ -322,6 +324,8 @@ const questionsPlugin: FastifyPluginAsync = async (fastify) => {
 					throw err;
 				}
 			}
+
+			await fastify.revalidateApp({ type: "question", questionId: id });
 
 			return reply.status(204).send();
 		},

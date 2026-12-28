@@ -101,6 +101,8 @@ const answersPlugin: FastifyPluginAsync = async (fastify) => {
 					select: answerSelect(request.session.data?._user.id || 0),
 				});
 
+				await fastify.revalidateApp({ type: "answer", questionId: id });
+
 				return { data: dbAnswerToDto(answer) };
 			} catch (err) {
 				if (isPrismaError(err) && err.code === PrismaErrorCode.UniqueKeyViolation) {
@@ -118,6 +120,7 @@ const answersPlugin: FastifyPluginAsync = async (fastify) => {
 		url: "/answers/:id",
 		method: "PATCH",
 		schema: updateAnswerSchema,
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- without it, request types are not inferred
 		preHandler: checkAnswerUserHook as preHandlerHookHandler,
 		async handler(request) {
 			const {
@@ -126,11 +129,13 @@ const answersPlugin: FastifyPluginAsync = async (fastify) => {
 				session: { data: sessionData },
 			} = request;
 
-			const answer = await fastify.db.questionAnswer.update({
+			const { questionId, ...answer } = await fastify.db.questionAnswer.update({
 				where: { id },
 				data: { content, sources },
-				select: answerSelect(request.session.data?._user.id || 0),
+				select: { ...answerSelect(request.session.data?._user.id || 0), questionId: true },
 			});
+
+			await fastify.revalidateApp({ type: "answer", questionId });
 
 			return { data: dbAnswerToDto(answer) };
 		},
@@ -140,15 +145,19 @@ const answersPlugin: FastifyPluginAsync = async (fastify) => {
 		url: "/answers/:id",
 		method: "DELETE",
 		schema: deleteAnswerSchema,
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- without it, request types are not inferred
 		preHandler: checkAnswerUserHook as preHandlerHookHandler,
 		async handler(request, reply) {
 			const {
 				params: { id },
 			} = request;
 
-			await fastify.db.questionAnswer.delete({
+			const { questionId } = await fastify.db.questionAnswer.delete({
 				where: { id },
+				select: { questionId: true },
 			});
+
+			await fastify.revalidateApp({ type: "answer", questionId });
 
 			return reply.status(204).send();
 		},
