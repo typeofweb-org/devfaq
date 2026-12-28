@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from "@storybook/react";
+import { Meta, StoryObj } from "@storybook/nextjs";
 import { QuestionItem } from "./QuestionItem";
 
 const meta: Meta<typeof QuestionItem> = {

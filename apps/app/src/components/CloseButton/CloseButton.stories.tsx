@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from "@storybook/react";
+import { Meta, StoryObj } from "@storybook/nextjs";
 import { CloseButton } from "./CloseButton";
 
 const meta: Meta<typeof CloseButton> = {

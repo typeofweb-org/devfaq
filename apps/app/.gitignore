@@ -1,5 +1,6 @@
 .vscode
 .vercel
 storybook-static
+.storybook/storybook.lock
 .env*.local
 all-contributorsrc.json
