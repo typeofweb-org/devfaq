@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useQueryParams } from "../../providers/QueryParamsProvider";
 
 export const BackLink = () => {
-	const searchParams = useSearchParams();
+	const searchParams = useQueryParams();
 	const previousPath = searchParams.get("previousPath") || "/";
 
 	return (

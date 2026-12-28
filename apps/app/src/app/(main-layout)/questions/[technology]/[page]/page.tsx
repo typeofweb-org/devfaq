@@ -1,56 +1,70 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { QuestionsHeader } from "../../../../../components/QuestionsHeader";
-import { QuestionsPagination } from "../../../../../components/QuestionsPagination/QuestionsPagination";
+import { QuestionsPageContent } from "../../../../../components/QuestionsPageContent/QuestionsPageContent";
+import { questionsListTag } from "../../../../../lib/cacheTags";
 import { PAGE_SIZE } from "../../../../../lib/constants";
-import { DEFAULT_SORT_BY_QUERY, parseQuerySortBy } from "../../../../../lib/order";
-import { parseQueryLevels } from "../../../../../lib/level";
-import { technologies } from "../../../../../lib/technologies";
-import { getAllQuestions } from "../../../../../services/questions.service";
-import { Params, QuestionFilter, SearchParams } from "../../../../../types";
-import { QuestionsList } from "../../../../../components/QuestionsList/QuestionsList";
+import { createMetadata } from "../../../../../lib/metadata";
+import { DEFAULT_SORT_BY } from "../../../../../lib/order";
 import { serializeQuestionToMarkdown } from "../../../../../lib/question";
+import {
+	technologiesLabels,
+	technologiesLongLabels,
+	validateTechnology,
+} from "../../../../../lib/technologies";
+import { getAllQuestions } from "../../../../../services/questions.service";
+import { Params } from "../../../../../types";
 
-export const revalidate = 0;
-
-export default async function QuestionsPage({
-	params,
-	searchParams,
-}: {
+type QuestionsPageProps = Readonly<{
 	params: Params<"technology" | "page">;
-	searchParams?: SearchParams<"sortBy" | "level">;
-}) {
-	const page = Number.parseInt(params.page);
-	const sortBy = parseQuerySortBy(searchParams?.sortBy || DEFAULT_SORT_BY_QUERY);
-	const levels = parseQueryLevels(searchParams?.level);
+}>;
 
-	if (!technologies.includes(params.technology) || Number.isNaN(page)) {
+// The API expires this page on every change, the timer is only a safety net
+export const revalidate = 3600;
+
+// Render nothing during the build, cache every page on its first visit
+export const generateStaticParams = () => [];
+
+export async function generateMetadata({ params }: QuestionsPageProps): Promise<Metadata> {
+	const { technology } = await params;
+
+	if (!validateTechnology(technology)) {
+		return createMetadata();
+	}
+
+	const label = technologiesLabels[technology];
+	const longLabel = technologiesLongLabels[technology];
+
+	return createMetadata({ title: `Pytania ${longLabel ? `${longLabel} (${label})` : label}` });
+}
+
+export default async function QuestionsPage({ params }: QuestionsPageProps) {
+	const { technology, page: pageParam } = await params;
+	const page = Number.parseInt(pageParam);
+
+	if (!validateTechnology(technology) || Number.isNaN(page)) {
 		return redirect("/");
 	}
 
-	const questionFilter: QuestionFilter = {
-		category: params.technology,
-		limit: PAGE_SIZE,
-		offset: (page - 1) * PAGE_SIZE,
-		orderBy: sortBy?.orderBy,
-		order: sortBy?.order,
-		level: levels?.join(","),
-	};
-
 	const {
 		data: { data, meta },
-	} = await getAllQuestions(questionFilter);
+	} = await getAllQuestions(
+		{
+			category: technology,
+			limit: PAGE_SIZE,
+			offset: (page - 1) * PAGE_SIZE,
+			...DEFAULT_SORT_BY,
+		},
+		{ next: { tags: [questionsListTag], revalidate } },
+	);
 
 	const questions = await Promise.all(data.map(serializeQuestionToMarkdown));
 
 	return (
-		<div className="flex flex-col gap-y-10">
-			<QuestionsHeader technology={params.technology} total={meta.total} />
-			<QuestionsList questions={questions} questionFilter={questionFilter} />
-			<QuestionsPagination
-				current={page}
-				total={meta.total}
-				getHref={(page) => `/questions/${params.technology}/${page}`}
-			/>
-		</div>
+		<QuestionsPageContent
+			technology={technology}
+			page={page}
+			questions={questions}
+			total={meta.total}
+		/>
 	);
 }

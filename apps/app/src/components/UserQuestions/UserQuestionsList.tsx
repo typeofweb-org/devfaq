@@ -1,31 +1,21 @@
 "use client";
 
-import { memo, use } from "react";
-import { serializeQuestionToMarkdown } from "../../lib/question";
-import { APIQuestion } from "../../types";
+import { memo } from "react";
+import { AdminQuestion } from "../../types";
 import { QuestionItem } from "../QuestionItem/QuestionItem";
 import { QuestionLevel } from "../QuestionItem/QuestionLevel";
 import { QuestionTechnology } from "../QuestionItem/QuestionTechnology";
 import { UserQuestionLeftSection } from "./UserQuestionLeftSection";
 
 type UserQuestionsListProps = Readonly<{
-	questions: APIQuestion[];
+	questions: AdminQuestion[];
 	refetchQuestions: () => void;
 }>;
 
 export const UserQuestionsList = memo(({ questions, refetchQuestions }: UserQuestionsListProps) => {
-	const serializedQuestions = questions.map((question) =>
-		use(
-			(async () => {
-				const { mdxContent } = await serializeQuestionToMarkdown(question);
-				return { ...question, mdxContent };
-			})(),
-		),
-	);
-
 	return (
 		<ul className="w-full space-y-5">
-			{serializedQuestions.map((question) => (
+			{questions.map((question) => (
 				<li key={question.id}>
 					<QuestionItem
 						level={question._levelId}

@@ -1,28 +1,68 @@
-import { redirect } from "next/navigation";
-import { serializeSource } from "../../../../../lib/markdown";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { QuestionAnswers } from "../../../../../components/QuestionAnswers/QuestionAnswers";
 import { SingleQuestion } from "../../../../../components/SingleQuestion";
+import { questionTag } from "../../../../../lib/cacheTags";
+import { serializeSource, stripMarkdown } from "../../../../../lib/markdown";
+import { createMetadata } from "../../../../../lib/metadata";
 import { serializeQuestionToMarkdown } from "../../../../../lib/question";
+import { isFlagEnabled } from "../../../../../services/flagsmith.service";
 import { getQuestionAnswers, getQuestionById } from "../../../../../services/questions.service";
 import { Params } from "../../../../../types";
-import { isFlagEnabled } from "../../../../../services/flagsmith.service";
 
-export default async function SingleQuestionPage({ params }: { params: Params<"questionId"> }) {
-	const questionId = Number.parseInt(params.questionId);
+type SingleQuestionPageProps = Readonly<{
+	params: Params<"questionId">;
+}>;
+
+// The API expires this page on every change, the timer is only a safety net
+export const revalidate = 86400;
+
+// Render nothing during the build, cache every page on its first visit
+export const generateStaticParams = () => [];
+
+const getCacheOptions = (id: number) => ({ next: { tags: [questionTag(id)], revalidate } });
+
+const getQuestion = async (id: number) => {
+	try {
+		const { data } = await getQuestionById({ id }, getCacheOptions(id));
+		return data.data;
+	} catch (err) {
+		if (err instanceof getQuestionById.Error && err.status === 404) {
+			return notFound();
+		}
+		throw err;
+	}
+};
+
+export async function generateMetadata({ params }: SingleQuestionPageProps): Promise<Metadata> {
+	const questionId = Number.parseInt((await params).questionId);
+
+	if (Number.isNaN(questionId)) {
+		return createMetadata();
+	}
+
+	const { question } = await getQuestion(questionId);
+
+	return createMetadata({
+		title: await stripMarkdown(question, { stripCode: true }),
+		description: await stripMarkdown(question, { stripCode: false }),
+	});
+}
+
+export default async function SingleQuestionPage({ params }: SingleQuestionPageProps) {
+	const questionId = Number.parseInt((await params).questionId);
 
 	if (Number.isNaN(questionId)) {
 		return redirect("/");
 	}
 
 	const [questionData, answersData, questionAnswersEnabled] = await Promise.all([
-		getQuestionById({
-			id: questionId,
-		}),
-		getQuestionAnswers({ id: questionId }),
+		getQuestion(questionId),
+		getQuestionAnswers({ id: questionId }, getCacheOptions(questionId)),
 		isFlagEnabled("question_answers"),
 	]);
 
-	const question = await serializeQuestionToMarkdown(questionData.data.data);
+	const question = await serializeQuestionToMarkdown(questionData);
 
 	if (!questionAnswersEnabled) {
 		return <SingleQuestion question={question} />;
