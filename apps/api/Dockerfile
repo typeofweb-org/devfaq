@@ -1,5 +1,5 @@
-FROM node:18-bullseye-slim AS builder
-RUN apt-get update; apt install -y openssl
+FROM node:24-bookworm-slim AS builder
+RUN apt-get update && apt-get install -y openssl
 RUN npm install -g pnpm@9.3.0
 
 RUN mkdir /app
