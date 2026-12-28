@@ -1,9 +1,10 @@
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryParams } from "../providers/QueryParamsProvider";
 import { useUser } from "./useUser";
 
 export const useDevFAQRouter = () => {
 	const router = useRouter();
-	const searchParams = useSearchParams();
+	const searchParams = useQueryParams();
 	const pathname = usePathname();
 	const { userData } = useUser();
 

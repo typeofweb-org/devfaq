@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { Button } from "../Button/Button";
@@ -10,9 +11,11 @@ export const QuestionsManagement = ({ question }: { question: AdminQuestion }) =
 	const { openModal } = useUIContext();
 
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const onQuestionUpdate = useCallback(() => {
+		void queryClient.invalidateQueries({ queryKey: ["questions"] });
 		router.refresh();
-	}, [router]);
+	}, [queryClient, router]);
 
 	return (
 		<PrivateElement role="admin">

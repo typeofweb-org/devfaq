@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import GitHubLogo from "../../../public/icons/github-logo.svg";
 import { useUser } from "../../hooks/useUser";
+import { useQueryParams } from "../../providers/QueryParamsProvider";
 import { openGitHubLoginPopup } from "../../lib/loginPopup";
 
 export const GitHubLoginButton = () => {
-	const searchParams = useSearchParams();
+	const searchParams = useQueryParams();
 	const router = useRouter();
 	const { refetchUser } = useUser();
 

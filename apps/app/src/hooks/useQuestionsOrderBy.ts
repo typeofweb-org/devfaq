@@ -1,10 +1,10 @@
-import { useSearchParams } from "next/navigation";
+import { useQueryParams } from "../providers/QueryParamsProvider";
 import { parseQuerySortBy, DEFAULT_SORT_BY_QUERY } from "../lib/order";
 import { useDefaultQuestionsPathname } from "./useDefaultQuestionsPathname";
 import { useDevFAQRouter } from "./useDevFAQRouter";
 
 export const useQuestionsOrderBy = () => {
-	const searchParams = useSearchParams();
+	const searchParams = useQueryParams();
 	const { mergeQueryParams } = useDevFAQRouter();
 	const { defaultPathname } = useDefaultQuestionsPathname();
 

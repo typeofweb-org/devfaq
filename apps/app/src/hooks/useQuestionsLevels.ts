@@ -1,8 +1,8 @@
-import { useSearchParams } from "next/navigation";
+import { useQueryParams } from "../providers/QueryParamsProvider";
 import { parseQueryLevels, Level } from "../lib/level";
 
 export const useQuestionsLevels = () => {
-	const searchParams = useSearchParams();
+	const searchParams = useQueryParams();
 
 	const queryLevel = searchParams.get("level");
 	const queryLevels = parseQueryLevels(queryLevel) || [];

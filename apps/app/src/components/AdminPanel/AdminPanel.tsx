@@ -1,12 +1,11 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { useCallback } from "react";
 import { useGetAllQuestions } from "../../hooks/useGetAllQuestions";
 import { Level } from "../../lib/level";
 import { QuestionStatus } from "../../lib/question";
 import { Technology } from "../../lib/technologies";
 import { FilterableQuestionsList } from "../FilterableQuestionsList/FilterableQuestionsList";
-import { Loading } from "../Loading";
 import { AdminPanelQuestionsList } from "./AdminPanelQuestionsList";
 
 type AdminPanelProps = Readonly<{
@@ -31,14 +30,12 @@ export const AdminPanel = ({ page, technology, levels, status }: AdminPanelProps
 	return (
 		<FilterableQuestionsList
 			page={page}
-			total={data?.data.meta.total || 0}
+			total={data?.total || 0}
 			getHref={(page) => `/admin/${status}/${page}`}
 			data={{ status, technology, levels }}
 		>
-			{isSuccess && data.data.data.length > 0 ? (
-				<Suspense fallback={<Loading label="ładowanie pytań" type="article" admin />}>
-					<AdminPanelQuestionsList questions={data.data.data} refetchQuestions={refetchQuestions} />
-				</Suspense>
+			{isSuccess && data.questions.length > 0 ? (
+				<AdminPanelQuestionsList questions={data.questions} refetchQuestions={refetchQuestions} />
 			) : (
 				<p className="mt-10 text-2xl font-bold uppercase text-primary dark:text-neutral-200">
 					{status === "accepted"

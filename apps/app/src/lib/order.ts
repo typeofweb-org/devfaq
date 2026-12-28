@@ -3,7 +3,8 @@ import { QueryParam } from "../types";
 const ordersBy = ["acceptedAt", "level", "votesCount"] as const;
 const orders = ["asc", "desc"] as const;
 
-export const DEFAULT_SORT_BY_QUERY = "acceptedAt*desc";
+export const DEFAULT_SORT_BY = { orderBy: "acceptedAt", order: "desc" } as const;
+export const DEFAULT_SORT_BY_QUERY = `${DEFAULT_SORT_BY.orderBy}*${DEFAULT_SORT_BY.order}` as const;
 export const sortByLabels: Record<`${OrderBy}*${Order}`, string> = {
 	"acceptedAt*asc": "od najstarszych",
 	"acceptedAt*desc": "od najnowszych",
@@ -16,7 +17,9 @@ export const sortByLabels: Record<`${OrderBy}*${Order}`, string> = {
 type OrderBy = typeof ordersBy[number];
 type Order = typeof orders[number];
 
-export const parseQuerySortBy = (query: QueryParam) => {
+export type SortBy = Readonly<{ orderBy: OrderBy; order: Order }>;
+
+export const parseQuerySortBy = (query: QueryParam | null): SortBy | null => {
 	if (typeof query !== "string") {
 		return null;
 	}
